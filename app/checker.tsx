@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { findDisposable, parseEmail, probeBloom, sha256, toHex, type BloomMeta, type Probe } from "@/lib/zeroleak";
+import { findDisposable, parseEmail, probeBloom, sha256, toHex, type BloomMeta, type Probe } from "@/lib/checks";
 import { Icon } from "./icons";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -205,7 +205,7 @@ function EmailPanel({ data }: { data: Datasets | null }) {
           </p>
         </div>
       ) : (
-        <p className="hint">Find out if an address comes from a throwaway email service</p>
+        <p className="hint">Find out if an address comes from a throwaway email service. The list is updated weekly</p>
       )}
     </form>
   );
@@ -219,9 +219,10 @@ function DatasetPanel({ data }: { data: Datasets | null }) {
     ["Spots looked up per password", meta.k],
     ["Chance of a false alarm", `${meta.falsePositiveRate * 100}%`],
     ["Download size", `${(data.bloom.length / 1024 / 1024).toFixed(1)} MB`],
-    ["Last updated", new Date(meta.updatedAt).toISOString().slice(0, 10)],
+    ["Password list built", new Date(meta.updatedAt).toISOString().slice(0, 10)],
     ["Password source", <a key="p" href="https://github.com/danielmiessler/SecLists" target="_blank" rel="noopener noreferrer">SecLists ({meta.source.split("/").pop()})</a>],
     ["Throwaway email services", nf.format(data.domains.size)],
+    ["Email list updates", "Weekly"],
     ["Email sources", <span key="e" className="links">{EMAIL_SOURCES.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a>)}</span>],
     ["Data sent about you", "None"],
   ];

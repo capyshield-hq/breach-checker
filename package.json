@@ -1,12 +1,12 @@
 {
-  "name": "zero-leak",
+  "name": "breach-checker",
   "version": "1.0.0",
   "private": true,
   "description": "Offline password breach checker and disposable email validator. Runs entirely in the browser, hosted on GitHub Pages.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/capyshield-hq/zero-leak.git"
+    "url": "git+https://github.com/capyshield-hq/breach-checker.git"
   },
   "scripts": {
     "dev": "next dev",

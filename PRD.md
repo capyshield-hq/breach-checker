@@ -1,9 +1,9 @@
-# Product Requirements Document (PRD): ZeroLeak
+# Product Requirements Document (PRD): Breach Checker
 
 | Document Metadata | Details |
 | --- | --- |
-| **Product Name** | **ZeroLeak** |
-| **Organization / Creator** | [CapyShield HQ](https://capyshield.com) (`[github.com/capyshield-hq/zero-leak](https://github.com/capyshield-hq/zero-leak)`) |
+| **Product Name** | **Breach Checker** |
+| **Organization / Creator** | [CapyShield HQ](https://capyshield.com) (`[github.com/capyshield-hq/breach-checker](https://github.com/capyshield-hq/breach-checker)`) |
 | **Status** | Implemented |
 | **Deployment Target** | GitHub Pages (100% Static Web Application) |
 | **Tech Stack** | Next.js (static export), React, TypeScript, plain CSS, Web Crypto API, Python 3 (data pipeline), GitHub Actions |
@@ -19,7 +19,7 @@ Users and developers frequently need to verify whether a password has appeared i
 
 ### 1.2 Product Vision
 
-**ZeroLeak** is a minimalist, single-purpose, zero-backend security utility created by **CapyShield HQ** (`capyshield.com`) and hosted on **GitHub Pages**. All password breach checks and disposable email validations run entirely inside the user's browser against pre-compiled static datasets bundled in the repository—guaranteeing **zero outbound telemetry or third-party API calls** when validating user inputs.
+**Breach Checker** is a minimalist, single-purpose, zero-backend security utility created by **CapyShield HQ** (`capyshield.com`) and hosted on **GitHub Pages**. All password breach checks and disposable email validations run entirely inside the user's browser against pre-compiled static datasets bundled in the repository—guaranteeing **zero outbound telemetry or third-party API calls** when validating user inputs.
 
 ### 1.3 Success Metrics
 
@@ -76,17 +76,18 @@ One centered page in the spirit of a security product landing: a quiet top bar, 
 * **Semantic:** good `#4cc38a` / `#16a34a`, bad `#e5484d` / `#dc2626`, warn `#e2a336` / `#b45309`.
 * **Type:** Geist for the interface, Geist Mono for counts, digests and meta. Weights 400 and 500, sentence case, no tracked uppercase labels.
 * **Icons:** Lucide line icons inlined as SVG, 16px, 1.5 stroke.
-* **Mark:** a dotted zero (the "Zero" in ZeroLeak, with the dot sealed inside) in white on a green rounded tile. The same drawing is used for the favicon, header and hero.
+* **Mark:** a magnifying glass over three password dots (•••), white on a green rounded tile: "checking a password". The same drawing is used for the favicon, header and hero.
 
 ### 4.2 Top Bar
 
-* **Left:** the mark and the `ZeroLeak` wordmark.
+* **Left:** the mark and the `Breach Checker` wordmark.
 * **Right:** the System / Light / Dark switch, then a GitHub link with a live star-count badge from `img.shields.io`.
 
 ### 4.3 Hero
 
-* Mark tile, then the headline `Has your password been leaked?`.
-* Subhead in plain language: `See if your password is among N passwords exposed in past data breaches. The check runs on your device, so your password never leaves it.` N is read from `bloom-meta.json` at build time.
+* Mark tile (40px), then the one-line headline `Has your password leaked?`.
+* Two-line subhead in plain language: `See if your password is among N exposed in past data breaches. It's checked on your device and never sent anywhere.` N is read from `bloom-meta.json` at build time.
+* The hero is kept compact so the whole checker card sits above the fold on a 900px-tall laptop screen.
 * Three pill badges with a check icon: `Never sent online`, `Never saved`, `Free and open source`.
 * **Copy rule:** write for non-technical readers. Technical terms (SHA-256, Bloom filter, hash) appear only in secondary detail, and are explained when they do.
 
@@ -96,13 +97,13 @@ One centered page in the spirit of a security product landing: a quiet top bar, 
 * **Password:** label and live `N chars` counter, an input with clear and show/hide controls, samples `iloveyou` (in the list) and `truly-unique-phrase-99` (not in the list), and the primary button `Check password`, which also submits on Enter.
   * *Found:* `This password has been leaked`, telling the user to stop using it. All k probe cells are filled, followed by the password's fingerprint (SHA-256) and the false-alarm chance.
   * *Not found:* `Not found in any leak we know of`, plus a reminder to use long, unique passwords. The first empty probe cell is outlined as the proof.
-* **Email:** label and `N throwaway services` count, an input with a mail icon and clear button, samples `alex@gmail.com` and `user@temp-mail.org`, and the button `Check email`. Verdicts are `Throwaway email address` (naming the matched service), `Looks like a regular email address`, or `That doesn't look like an email address`.
-* **About the data:** leaked passwords checked, spots looked up per password, chance of a false alarm, download size, last updated, password source (SecLists, linked), throwaway email services, email sources (both lists, linked), and data sent about you (None).
+* **Email:** label and `N throwaway services` count, an input with a mail icon and clear button, samples `alex@gmail.com` and `user@temp-mail.org`, and the button `Check email`. The hint notes that the list is updated weekly. Verdicts are `Throwaway email address` (naming the matched service), `Looks like a regular email address`, or `That doesn't look like an email address`.
+* **About the data:** leaked passwords checked, spots looked up per password, chance of a false alarm, download size, password list built (date), password source (SecLists, linked), throwaway email services, email list updates (Weekly), email sources (both lists, linked), and data sent about you (None).
 * Check buttons stay disabled until the datasets are in memory.
 
 ### 4.5 Footer
 
-Centered directly under the card: `© YEAR ZeroLeak by CapyShield HQ · MIT licensed · Hosted on GitHub Pages`, with a `View source code on GitHub` link on the line below.
+Centered directly under the card: `© YEAR Breach Checker by CapyShield HQ · MIT licensed · Hosted on GitHub Pages`, with a `View source code on GitHub` link on the line below.
 
 ## 5. Functional Requirements
 
@@ -119,7 +120,7 @@ Centered directly under the card: `© YEAR ZeroLeak by CapyShield HQ · MIT lice
 
 ### 5.3 GitHub Star Badge (`FR-3`)
 
-* **FR-3.1:** The top bar links to `https://github.com/capyshield-hq/zero-leak` and shows the live star count as an `img.shields.io` badge image. Images are not affected by `connect-src`, so no star-sync pipeline or committed star count is needed. The badge request carries nothing the user typed.
+* **FR-3.1:** The top bar links to `https://github.com/capyshield-hq/breach-checker` and shows the live star count as an `img.shields.io` badge image. Images are not affected by `connect-src`, so no star-sync pipeline or committed star count is needed. The badge request carries nothing the user typed.
 
 ### 5.4 Automated Data Build Pipeline (`FR-4`)
 
@@ -156,7 +157,7 @@ img-src 'self' data: https://img.shields.io; connect-src 'self'; form-action 'no
 ## 7. Repository Structure
 
 ```text
-zero-leak/
+breach-checker/
 ├── .github/workflows/
 │   ├── deploy.yml           # Test, static export, deploy to GitHub Pages
 │   └── update-data.yml      # Weekly disposable domain refresh
@@ -169,8 +170,8 @@ zero-leak/
 │   ├── icon.svg             # Favicon
 │   └── globals.css          # Tokens for both themes and all styles
 ├── lib/
-│   ├── zeroleak.ts          # SHA-256, Bloom probe, email parsing, disposable lookup
-│   └── zeroleak.test.ts     # node --test against public/data
+│   ├── checks.ts          # SHA-256, Bloom probe, email parsing, disposable lookup
+│   └── checks.test.ts     # node --test against public/data
 ├── public/data/
 │   ├── passwords.bloom      # Bloom filter (3.4 MB)
 │   ├── bloom-meta.json      # { m, k, count, falsePositiveRate, updatedAt, source }

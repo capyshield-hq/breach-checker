@@ -21,13 +21,16 @@ export function Icon({ name, size = 16 }: { name: keyof typeof paths; size?: num
   );
 }
 
-// Dotted zero: the "Zero" in ZeroLeak, with the dot sealed inside. Same drawing as app/icon.svg.
+// Magnifier over password dots: checking a password. Same drawing as app/icon.svg.
 export function Mark({ size = 24 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" className="mark">
       <rect width="32" height="32" rx="8" fill="var(--accent-fill)" />
-      <rect x="10" y="6.5" width="12" height="19" rx="6" fill="none" stroke="#fff" strokeWidth="2.75" />
-      <circle cx="16" cy="16" r="2.25" fill="#fff" />
+      <circle cx="14" cy="14" r="7.5" fill="none" stroke="#fff" strokeWidth="2.5" />
+      <circle cx="10.75" cy="14" r="1.5" fill="#fff" />
+      <circle cx="14" cy="14" r="1.5" fill="#fff" />
+      <circle cx="17.25" cy="14" r="1.5" fill="#fff" />
+      <path d="M19.75 19.75 25 25" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
     </svg>
   );
 }

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { findDisposable, parseEmail, probeBloom, sha256, toHex } from "./zeroleak.ts";
+import { findDisposable, parseEmail, probeBloom, sha256, toHex } from "./checks.ts";
 
 const data = new URL("../public/data/", import.meta.url);
 const meta = JSON.parse(readFileSync(new URL("bloom-meta.json", data), "utf8"));

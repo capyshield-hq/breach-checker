@@ -1,18 +1,18 @@
-# ZeroLeak
+# Breach Checker
 
-[![Deploy](https://github.com/capyshield-hq/zero-leak/actions/workflows/deploy.yml/badge.svg)](https://github.com/capyshield-hq/zero-leak/actions/workflows/deploy.yml)
-[![GitHub stars](https://img.shields.io/github/stars/capyshield-hq/zero-leak?style=flat-square)](https://github.com/capyshield-hq/zero-leak/stargazers)
+[![Deploy](https://github.com/capyshield-hq/breach-checker/actions/workflows/deploy.yml/badge.svg)](https://github.com/capyshield-hq/breach-checker/actions/workflows/deploy.yml)
+[![GitHub stars](https://img.shields.io/github/stars/capyshield-hq/breach-checker?style=flat-square)](https://github.com/capyshield-hq/breach-checker/stargazers)
 
 Check whether a password appears in a leaked-password list, and whether an email uses a disposable provider, **entirely in your browser**. Nothing you type is sent anywhere. It's a static Next.js site hosted for free on GitHub Pages.
 
-Live: https://capyshield-hq.github.io/zero-leak · Built by [CapyShield HQ](https://capyshield.com)
+Live: https://capyshield-hq.github.io/breach-checker · Built by [CapyShield HQ](https://capyshield.com)
 
 ## How it works
 
 - **Password:** the input is hashed with Web Crypto (`crypto.subtle.digest("SHA-256", …)`) and checked against a [Bloom filter](https://en.wikipedia.org/wiki/Bloom_filter) of 1,470,580 leaked passwords (`public/data/passwords.bloom`, 3.4 MB) held in memory. The result shows the 13 filter bits it probed. A single empty bit proves the password is not in the list. If all bits are set, it is in the list, with a 0.01% chance of a false match.
-- **Email:** the domain and every parent domain (`a.b.temp-mail.org` → `b.temp-mail.org` → `temp-mail.org`) are looked up in a `Set` of ~109,000 disposable domains (`public/data/disposable-domains.json`, 2 MB, ~0.7 MB compressed).
+- **Email:** the domain and every parent domain (`a.b.temp-mail.org` → `b.temp-mail.org` → `temp-mail.org`) are looked up in a `Set` of ~109,000 disposable domains, refreshed weekly by CI (`public/data/disposable-domains.json`, 2 MB, ~0.7 MB compressed).
 
-The lookup logic lives in [`lib/zeroleak.ts`](lib/zeroleak.ts) as pure functions. The UI is in [`app/`](app).
+The lookup logic lives in [`lib/checks.ts`](lib/checks.ts) as pure functions. The UI is in [`app/`](app).
 
 ## Local development
 
@@ -32,9 +32,9 @@ Web Crypto needs a secure context, so open the page over `localhost` or HTTPS, n
 To preview exactly what GitHub Pages serves under the repository sub-path:
 
 ```bash
-PAGES_BASE_PATH=/zero-leak npm run build
-mkdir -p /tmp/site && rm -rf /tmp/site/zero-leak && cp -R out /tmp/site/zero-leak
-python3 -m http.server 8000 -d /tmp/site   # http://localhost:8000/zero-leak/
+PAGES_BASE_PATH=/breach-checker npm run build
+mkdir -p /tmp/site && rm -rf /tmp/site/breach-checker && cp -R out /tmp/site/breach-checker
+python3 -m http.server 8000 -d /tmp/site   # http://localhost:8000/breach-checker/
 ```
 
 ### Pre-commit hooks
@@ -52,7 +52,7 @@ pre-commit run --all-files
 The setup follows [nextjs/deploy-github-pages](https://github.com/nextjs/deploy-github-pages):
 
 - `next.config.ts` sets `output: "export"` and reads `basePath` from `PAGES_BASE_PATH`.
-- `.github/workflows/deploy.yml` runs `actions/configure-pages`, which supplies the base path (`/zero-leak`, or empty with a custom domain). It then runs the tests, builds, and publishes `./out` with `actions/deploy-pages`.
+- `.github/workflows/deploy.yml` runs `actions/configure-pages`, which supplies the base path (`/breach-checker`, or empty with a custom domain). It then runs the tests, builds, and publishes `./out` with `actions/deploy-pages`.
 
 One-time setup: **Settings → Pages → Build and deployment → Source: GitHub Actions**. After that, every push to `main` deploys.
 
@@ -74,7 +74,7 @@ python3 scripts/build_filter.py     # public/data/passwords.bloom + bloom-meta.j
 
 `update_domains.py` merges [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains) (curated) and [disposable/disposable-email-domains](https://github.com/disposable/disposable-email-domains) (wide coverage). A `NEVER_BLOCK` set keeps mainstream providers such as gmail.com and outlook.com off the list, whatever the sources say. To add a source, append its URL to `SOURCES`.
 
-The Bloom filter isn't rebuilt by CI because the source list rarely changes. If you change `m`, `k`, or the hashing in `build_filter.py`, update `probeBloom` in `lib/zeroleak.ts` to match. `npm test` catches a mismatch.
+The Bloom filter isn't rebuilt by CI because the source list rarely changes. If you change `m`, `k`, or the hashing in `build_filter.py`, update `probeBloom` in `lib/checks.ts` to match. `npm test` catches a mismatch.
 
 ## Project structure
 
@@ -84,12 +84,12 @@ app/
   page.tsx            Top bar, hero, footer (password count read at build time)
   checker.tsx         Password / Email / About the data tabs (client component)
   theme-switch.tsx    System / light / dark switch
-  icons.tsx           Inline Lucide icons and the ZeroLeak mark
+  icons.tsx           Inline Lucide icons and the Breach Checker mark
   icon.svg            Favicon
   globals.css         Design tokens for both themes and all styles
 lib/
-  zeroleak.ts         SHA-256, Bloom probe, email parsing, disposable lookup
-  zeroleak.test.ts    Tests against public/data
+  checks.ts         SHA-256, Bloom probe, email parsing, disposable lookup
+  checks.test.ts    Tests against public/data
 public/data/          Static datasets served alongside the page
 scripts/              Python data builders
 .github/workflows/    deploy.yml, update-data.yml

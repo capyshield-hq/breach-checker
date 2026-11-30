@@ -50,7 +50,7 @@ NEVER_BLOCK = {
 
 
 def fetch_domains(url: str) -> set[str]:
-    req = urllib.request.Request(url, headers={"User-Agent": "ZeroLeak-Build/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "BreachChecker-Build/1.0"})
     with urllib.request.urlopen(req, timeout=60) as resp:
         lines = resp.read().decode("utf-8").splitlines()
     return {

@@ -23,7 +23,7 @@ MAX_BLOOM_SIZE = 15 * 1024 * 1024  # 15 MB limit
 def download_wordlist(url: str) -> list[str]:
     """Download and return unique passwords from wordlist."""
     print(f"Downloading wordlist from {url}...")
-    req = urllib.request.Request(url, headers={"User-Agent": "ZeroLeak-Build/1.0"})
+    req = urllib.request.Request(url, headers={"User-Agent": "BreachChecker-Build/1.0"})
     with urllib.request.urlopen(req, timeout=60) as resp:
         content = resp.read().decode("utf-8", errors="ignore")
     # Split lines, strip, deduplicate, filter empty
