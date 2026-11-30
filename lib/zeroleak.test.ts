@@ -1,0 +1,49 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { findDisposable, parseEmail, probeBloom, sha256, toHex } from "./zeroleak.ts";
+
+const data = new URL("../public/data/", import.meta.url);
+const meta = JSON.parse(readFileSync(new URL("bloom-meta.json", data), "utf8"));
+const bloom = new Uint8Array(readFileSync(new URL("passwords.bloom", data)));
+const domains = new Set<string>(JSON.parse(readFileSync(new URL("disposable-domains.json", data), "utf8")));
+
+const breached = async (pw: string) => probeBloom(await sha256(pw), meta, bloom).every((p) => p.set);
+
+test("sha256 matches a known vector", async () => {
+  assert.equal(toHex(await sha256("abc")), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad");
+});
+
+test("bloom filter agrees with scripts/build_filter.py", async () => {
+  assert.equal(bloom.length, Math.ceil(meta.m / 8));
+  assert.equal(await breached("iloveyou"), true);
+  assert.equal(await breached("truly-unique-phrase-99"), false);
+});
+
+test("email parsing", () => {
+  assert.equal(parseEmail("  Alex@Gmail.com "), "gmail.com");
+  assert.equal(parseEmail("no-at-sign"), null);
+  assert.equal(parseEmail("a@b"), null);
+  assert.equal(parseEmail("a b@c.com"), null);
+  assert.equal(parseEmail("a@b@c.com"), null);
+  assert.equal(parseEmail("a@c.com."), null);
+});
+
+test("disposable lookup walks parent domains", () => {
+  assert.equal(findDisposable("inbox.sub.temp-mail.org", domains), "temp-mail.org");
+  assert.equal(findDisposable("gmail.com", domains), null);
+  // Whole labels only: no partial-name or bare-TLD matches
+  assert.equal(findDisposable("nottemp-mail.org", new Set(["temp-mail.org"])), null);
+  assert.equal(findDisposable("example.org", new Set(["org"])), null);
+});
+
+// Guards the committed output of scripts/update_domains.py
+test("disposable list: broad coverage, mainstream providers never blocked", () => {
+  assert.ok(domains.size > 50_000, `only ${domains.size} domains, did a source fail?`);
+  for (const d of ["temp-mail.org", "tempmail.com", "temp-mail.io", "mailinator.com", "yopmail.com"]) {
+    assert.ok(domains.has(d), `${d} should be blocked`);
+  }
+  for (const d of ["gmail.com", "outlook.com", "hotmail.com", "yahoo.com", "icloud.com", "proton.me", "protonmail.com"]) {
+    assert.equal(domains.has(d), false, `${d} must never be blocked`);
+  }
+});
