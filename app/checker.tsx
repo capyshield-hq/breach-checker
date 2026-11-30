@@ -120,7 +120,7 @@ function PasswordPanel({ data }: { data: Datasets | null }) {
           <Icon name={visible ? "eyeOff" : "eye"} />
         </button>
       </div>
-      <Samples items={PASSWORD_SAMPLES} onPick={(s) => { setPassword(s); check(s); }} />
+      <Samples items={PASSWORD_SAMPLES} disabled={!data} onPick={(s) => { setPassword(s); check(s); }} />
       <button type="submit" className="btn-primary" disabled={!data || !password}>
         Check password
         <Icon name="arrow" />
@@ -187,7 +187,7 @@ function EmailPanel({ data }: { data: Datasets | null }) {
           </button>
         )}
       </div>
-      <Samples items={EMAIL_SAMPLES} onPick={(s) => { setEmail(s); check(s); }} />
+      <Samples items={EMAIL_SAMPLES} disabled={!data} onPick={(s) => { setEmail(s); check(s); }} />
       <button type="submit" className="btn-primary" disabled={!data || !email}>
         Check email
         <Icon name="arrow" />
@@ -237,12 +237,13 @@ function DatasetPanel({ data }: { data: Datasets | null }) {
   );
 }
 
-function Samples({ items, onPick }: { items: string[]; onPick: (s: string) => void }) {
+// Disabled until the lists load, otherwise a click fills the input but silently skips the check
+function Samples({ items, disabled, onPick }: { items: string[]; disabled: boolean; onPick: (s: string) => void }) {
   return (
     <div className="samples">
       <span>Try</span>
       {items.map((s) => (
-        <button key={s} type="button" className="chip" onClick={() => onPick(s)}>
+        <button key={s} type="button" className="chip" disabled={disabled} onClick={() => onPick(s)}>
           {s}
         </button>
       ))}

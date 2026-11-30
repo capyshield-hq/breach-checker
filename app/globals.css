@@ -458,9 +458,14 @@ main {
   transition: color 150ms var(--ease), border-color 150ms var(--ease);
 }
 
-.chip:hover {
+.chip:hover:not(:disabled) {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .btn-primary {
