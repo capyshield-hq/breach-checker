@@ -21,7 +21,7 @@ type EmailResult = { kind: "invalid" } | { kind: "disposable"; match: string } |
 type Tab = "password" | "email" | "dataset";
 
 async function fetchOk(path: string) {
-  const res = await fetch(base + path);
+  const res = await fetch(`${base}${path}?v=${process.env.NEXT_PUBLIC_DATA_VERSION}`);
   if (!res.ok) throw new Error(`${path} returned ${res.status}`);
   return res;
 }
