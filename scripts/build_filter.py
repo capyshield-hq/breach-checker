@@ -1,8 +1,9 @@
 """
-Build Bloom filter from breached password wordlist.
-Downloads the SecLists darkc0de.txt wordlist, deduplicates,
-computes optimal m and k for p=0.0001 (0.01% FP rate),
-writes public/data/passwords.bloom and public/data/bloom-meta.json.
+Build the password Bloom filter from the leaked-password wordlists below.
+Merges and deduplicates them, computes optimal m and k for p=0.0001
+(0.01% FP rate), and writes public/data/passwords.bloom and bloom-meta.json.
+Files are only rewritten when the filter actually changes, so the weekly
+CI run doesn't commit a new 5 MB file for nothing.
 """
 
 import hashlib
@@ -12,8 +13,27 @@ import urllib.request
 from datetime import UTC, datetime
 from pathlib import Path
 
-# Configuration
-WORDLIST_URL = "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/darkc0de.txt"
+SECLISTS = "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords"
+# (display name, raw URL). Shown on the About the data tab via bloom-meta.json.
+SOURCES = [
+    # Top 1M from ~1 billion leaked credentials (ignis-sec/Pwdb-Public, MIT)
+    ("Pwdb top 1M", f"{SECLISTS}/Common-Credentials/Pwdb_top-1000000.txt"),
+    # Yearly most-used password lists
+    (
+        "Most used 2025",
+        f"{SECLISTS}/Common-Credentials/2025-199_most_used_passwords.txt",
+    ),
+    (
+        "Most used 2024",
+        f"{SECLISTS}/Common-Credentials/2024-197_most_used_passwords.txt",
+    ),
+    (
+        "Most used 2023",
+        f"{SECLISTS}/Common-Credentials/2023-200_most_used_passwords.txt",
+    ),
+    # Classic cracking dictionary, kept for coverage
+    ("darkc0de", f"{SECLISTS}/darkc0de.txt"),
+]
 BLOOM_PATH = Path(__file__).parent.parent / "public" / "data" / "passwords.bloom"
 META_PATH = Path(__file__).parent.parent / "public" / "data" / "bloom-meta.json"
 FALSE_POSITIVE_RATE = 0.0001  # 0.01%
@@ -21,17 +41,21 @@ MAX_BLOOM_SIZE = 15 * 1024 * 1024  # 15 MB limit
 
 
 def download_wordlist(url: str) -> list[str]:
-    """Download and return unique passwords from wordlist."""
-    print(f"Downloading wordlist from {url}...")
+    """Download one wordlist: stripped, non-empty lines."""
     req = urllib.request.Request(url, headers={"User-Agent": "BreachChecker-Build/1.0"})
     with urllib.request.urlopen(req, timeout=60) as resp:
         content = resp.read().decode("utf-8", errors="ignore")
-    # Split lines, strip, deduplicate, filter empty
-    passwords = list(
-        dict.fromkeys(line.strip() for line in content.splitlines() if line.strip())
-    )
-    print(f"  Loaded {len(passwords):,} unique passwords")
-    return passwords
+    return [line.strip() for line in content.splitlines() if line.strip()]
+
+
+def load_passwords() -> list[str]:
+    """All sources merged and deduplicated, in source order. Shared with build_api.py."""
+    merged: dict[str, None] = {}
+    for name, url in SOURCES:
+        words = download_wordlist(url)
+        merged.update(dict.fromkeys(words))
+        print(f"  {name}: {len(words):,} passwords ({len(merged):,} unique so far)")
+    return list(merged)
 
 
 def optimal_bloom_params(n: int, p: float) -> tuple[int, int]:
@@ -71,32 +95,41 @@ def build_bloom(passwords: list[str], m: int, k: int) -> bytearray:
     return bloom
 
 
+def page_url(raw_url: str) -> str:
+    """raw.githubusercontent.com/{owner}/{repo}/{branch}/path -> github.com page."""
+    owner, repo, branch, path = raw_url.removeprefix(
+        "https://raw.githubusercontent.com/"
+    ).split("/", 3)
+    return f"https://github.com/{owner}/{repo}/blob/{branch}/{path}"
+
+
 def main():
-    passwords = download_wordlist(WORDLIST_URL)
+    print("Downloading wordlists...")
+    passwords = load_passwords()
     n = len(passwords)
     m, k = optimal_bloom_params(n, FALSE_POSITIVE_RATE)
     print(f"Bloom params: n={n:,}, m={m:,} bits ({m / 8 / 1024 / 1024:.2f} MB), k={k}")
-    print(f"Theoretical FP rate: {FALSE_POSITIVE_RATE * 100:.4f}%")
 
     bloom = build_bloom(passwords, m, k)
 
-    # Write binary bloom filter
+    if BLOOM_PATH.exists() and BLOOM_PATH.read_bytes() == bloom:
+        print("Filter unchanged; leaving files as they are.")
+        return
+
     BLOOM_PATH.parent.mkdir(parents=True, exist_ok=True)
     BLOOM_PATH.write_bytes(bloom)
     print(f"Wrote {BLOOM_PATH} ({len(bloom):,} bytes)")
 
-    # Write metadata
     meta = {
         "m": m,
         "k": k,
         "count": n,
         "falsePositiveRate": FALSE_POSITIVE_RATE,
         "updatedAt": datetime.now(UTC).isoformat().replace("+00:00", "Z"),
-        "source": WORDLIST_URL,
+        "sources": [{"name": name, "url": page_url(url)} for name, url in SOURCES],
     }
     META_PATH.write_text(json.dumps(meta, indent=2) + "\n")
     print(f"Wrote {META_PATH}")
-    print("Done.")
 
 
 if __name__ == "__main__":

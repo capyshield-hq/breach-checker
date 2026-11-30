@@ -22,7 +22,7 @@
 
 ## Features
 
-- **Password check:** compares against 1,470,580 passwords exposed in past data breaches. Hashing and lookup happen on your device.
+- **Password check:** compares against 2,372,485 leaked and commonly used passwords, including the top million from about a billion leaked credentials. Hashing and lookup happen on your device, and the list is checked for updates weekly.
 - **Throwaway email check:** matches against about 109,000 disposable email services, including subdomains. The list refreshes weekly.
 - **Free API:** static endpoints for cURL, Python, JavaScript or anything that speaks HTTP. No key, CORS enabled, and only a hash prefix is ever sent.
 - **Private by design:** a strict Content Security Policy, no analytics, no cookies, and nothing you type is stored.
@@ -35,7 +35,7 @@ Base URL: `https://capyshield-hq.github.io/breach-checker`
 
 | Endpoint | Returns |
 | --- | --- |
-| `GET /api/password/{sha256(password)[0:3]}.txt` | The remaining 61 hex characters of every leaked password hash with that prefix, one per line (~360 lines) |
+| `GET /api/password/{sha256(password)[0:3]}.txt` | The remaining 61 hex characters of every leaked password hash with that prefix, one per line (~580 lines) |
 | `GET /api/email/{sha256(domain)[0:2]}.txt` | Every throwaway domain in that bucket, one per line (~430 lines) |
 
 ```bash
@@ -63,11 +63,11 @@ The app shows the full set of examples, including the email check in JavaScript,
 - **Private:** you hash locally and send only the first characters of the hash, the same k-anonymity model as Have I Been Pwned's range API.
 - **Exact:** these lists have no false matches, unlike the in-browser Bloom filter. Every prefix has a file, so a lookup never 404s.
 - **Email:** also check parent domains (`a.b.temp-mail.org` → `b.temp-mail.org` → `temp-mail.org`). The Python and JavaScript examples in the app do this.
-- **Limits:** the files are generated in CI by `scripts/build_api.py` (about 89 MB, 4,352 files) and aren't committed. GitHub Pages has a soft limit of 100 GB of transfer a month and no per-caller rate limit.
+- **Limits:** the files are generated in CI by `scripts/build_api.py` (about 142 MB, 4,352 files) and aren't committed. GitHub Pages has a soft limit of 100 GB of transfer a month and no per-caller rate limit.
 
 ## How it works
 
-- **Password:** the input is hashed with Web Crypto (`crypto.subtle.digest("SHA-256", …)`) and checked against a [Bloom filter](https://en.wikipedia.org/wiki/Bloom_filter) of the leaked passwords held in memory (`public/data/passwords.bloom`, 3.4 MB). The result shows the 13 filter bits it probed. A single empty bit proves the password isn't in the list. If all bits are set, it is, with a 0.01% chance of a false match.
+- **Password:** the input is hashed with Web Crypto (`crypto.subtle.digest("SHA-256", …)`) and checked against a [Bloom filter](https://en.wikipedia.org/wiki/Bloom_filter) of the leaked passwords held in memory (`public/data/passwords.bloom`, 5.4 MB). The result shows the 13 filter bits it probed. A single empty bit proves the password isn't in the list. If all bits are set, it is, with a 0.01% chance of a false match.
 - **Email:** the domain and every parent domain are looked up in a `Set` built from `public/data/disposable-domains.json` (2 MB, about 0.7 MB compressed).
 
 The lookup logic lives in [`lib/checks.ts`](lib/checks.ts) as pure functions. The UI is in [`app/`](app).
@@ -117,7 +117,7 @@ The setup follows [nextjs/deploy-github-pages](https://github.com/nextjs/deploy-
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | [`deploy.yml`](.github/workflows/deploy.yml) | Push to `main`, after **Update data**, manual | Test, generate the API, build, deploy |
-| [`update-data.yml`](.github/workflows/update-data.yml) | Sundays 00:00 UTC, manual | Refresh the disposable domain list and commit it if it changed |
+| [`update-data.yml`](.github/workflows/update-data.yml) | Sundays 00:00 UTC, manual | Refresh the email list and rebuild the password filter; commit whatever changed |
 
 Commits pushed with `GITHUB_TOKEN` don't trigger `push` workflows, so `deploy.yml` also listens for `workflow_run` on **Update data**.
 
@@ -125,20 +125,23 @@ Commits pushed with `GITHUB_TOKEN` don't trigger `push` workflows, so `deploy.ym
 
 | Data | Source | License |
 | --- | --- | --- |
-| Leaked passwords (1,470,580) | [`darkc0de.txt`](https://github.com/danielmiessler/SecLists/blob/master/Passwords/darkc0de.txt) from [SecLists](https://github.com/danielmiessler/SecLists) by Daniel Miessler | MIT |
+| Leaked passwords: top 1M from ~1 billion leaked credentials | [`Pwdb_top-1000000.txt`](https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/Pwdb_top-1000000.txt) in [SecLists](https://github.com/danielmiessler/SecLists), from [ignis-sec/Pwdb-Public](https://github.com/ignis-sec/Pwdb-Public) | MIT |
+| Most used passwords, 2023–2025 | [`Common-Credentials/20xx-*_most_used_passwords.txt`](https://github.com/danielmiessler/SecLists/tree/master/Passwords/Common-Credentials) in SecLists | MIT |
+| Password cracking dictionary | [`darkc0de.txt`](https://github.com/danielmiessler/SecLists/blob/master/Passwords/darkc0de.txt) in SecLists | MIT |
 | Throwaway email domains, curated | [disposable-email-domains/disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains) | CC0 1.0 |
 | Throwaway email domains, aggregated | [disposable/disposable-email-domains](https://github.com/disposable/disposable-email-domains) | MIT |
 
+- **Passwords:** the lists above are merged and deduplicated into 2,372,485 passwords. To add a list, append it to `SOURCES` in `scripts/build_filter.py`; the API and the About the data tab pick it up automatically.
 - **Not published as plain text:** the leaked passwords appear only as the site's Bloom filter and the API's SHA-256 hashes. The app's About the data tab links the same sources.
 - **Regenerating:**
 
   ```bash
   python3 scripts/update_domains.py   # public/data/disposable-domains.json (both email lists, merged)
-  python3 scripts/build_filter.py     # public/data/passwords.bloom + bloom-meta.json
+  python3 scripts/build_filter.py     # public/data/passwords.bloom + bloom-meta.json (all password lists, merged)
   ```
 
 - **Never-block list:** `update_domains.py` has a `NEVER_BLOCK` set that keeps mainstream providers such as gmail.com and outlook.com off the list, whatever the sources say. To add a source, append its URL to `SOURCES` there and to `EMAIL_SOURCES` in `app/checker.tsx`.
-- **Bloom filter:** CI doesn't rebuild it, because the source list rarely changes. If you change `m`, `k` or the hashing in `build_filter.py`, update `probeBloom` in `lib/checks.ts` to match; `npm test` catches a mismatch.
+- **Bloom filter:** CI rebuilds it weekly, and it's only rewritten (and committed) when the merged lists actually change. If you change `m`, `k` or the hashing in `build_filter.py`, update `probeBloom` in `lib/checks.ts` to match; `npm test` catches a mismatch.
 
 ## Privacy
 
@@ -159,7 +162,7 @@ pre-commit install
 pre-commit run --all-files
 ```
 
-[`.pre-commit-config.yaml`](.pre-commit-config.yaml) checks whitespace, line endings, YAML/JSON, merge conflict markers, private keys and files over 5 MB. It also runs `ruff` on `scripts/`, `npm run lint` when TypeScript changes, and `npm test` when `lib/` or `public/data/` changes.
+[`.pre-commit-config.yaml`](.pre-commit-config.yaml) checks whitespace, line endings, YAML/JSON, merge conflict markers, private keys and files over 8 MB. It also runs `ruff` on `scripts/`, `npm run lint` when TypeScript changes, and `npm test` when `lib/` or `public/data/` changes.
 
 <details>
 <summary>Project structure</summary>

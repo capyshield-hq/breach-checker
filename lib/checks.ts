@@ -6,7 +6,7 @@ export type BloomMeta = {
   count: number;
   falsePositiveRate: number;
   updatedAt: string;
-  source: string;
+  sources: { name: string; url: string }[];
 };
 
 export type Probe = { bit: number; set: boolean };

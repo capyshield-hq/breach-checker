@@ -41,7 +41,7 @@ export default function Home() {
           </a>
           <h1>Has your password leaked?</h1>
           <p className="lede">
-            See if your password is among {nf.format(meta.count)} exposed in past data breaches.
+            See if your password is among {nf.format(meta.count)} that attackers already know.
             It&apos;s checked on your device and never sent anywhere.
           </p>
           <ul className="facts">
