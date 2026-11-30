@@ -80,7 +80,7 @@ One centered page in the spirit of a security product landing: a quiet top bar, 
 
 ### 4.2 Top Bar
 
-* **Left:** the mark and the `Breach Checker` wordmark.
+* **Left:** the mark and the `Breach Checker` wordmark, with a small uppercase `by CapyShield` line beneath it.
 * **Right:** the System / Light / Dark switch, then a GitHub link with a live star-count badge from `img.shields.io`.
 
 ### 4.3 Hero

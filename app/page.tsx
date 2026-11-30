@@ -13,8 +13,11 @@ export default function Home() {
 
       <header className="topbar">
         <a href="./" className="brand">
-          <Mark />
-          Breach Checker
+          <Mark size={32} />
+          <span className="brand-text">
+            Breach Checker
+            <small>by CapyShield</small>
+          </span>
         </a>
         <div className="topbar-actions">
           <ThemeSwitch />
