@@ -3,7 +3,7 @@ import { Checker } from "./checker";
 import { Icon, Mark } from "./icons";
 import { ThemeSwitch } from "./theme-switch";
 
-const REPO = "capyshield-hq/zero-leak";
+const REPO = "capyshield-hq/breach-checker";
 const nf = new Intl.NumberFormat("en-US");
 
 export default function Home() {
@@ -13,8 +13,11 @@ export default function Home() {
 
       <header className="topbar">
         <a href="./" className="brand">
-          <Mark />
-          ZeroLeak
+          <Mark size={32} />
+          <span className="brand-text">
+            Breach Checker
+            <small>by CapyShield</small>
+          </span>
         </a>
         <div className="topbar-actions">
           <ThemeSwitch />
@@ -30,12 +33,12 @@ export default function Home() {
       <main>
         <section className="hero">
           <span className="hero-mark">
-            <Mark size={48} />
+            <Mark size={40} />
           </span>
-          <h1>Has your password been leaked?</h1>
+          <h1>Has your password leaked?</h1>
           <p className="lede">
-            See if your password is among {nf.format(meta.count)} passwords exposed in past data breaches.
-            The check runs on your device, so your password never leaves it.
+            See if your password is among {nf.format(meta.count)} exposed in past data breaches.
+            It&apos;s checked on your device and never sent anywhere.
           </p>
           <ul className="facts">
             <li><Icon name="check" size={14} />Never sent online</li>
@@ -48,7 +51,7 @@ export default function Home() {
 
         <footer className="footer">
           <p>
-            © {new Date().getFullYear()} ZeroLeak by{" "}
+            © {new Date().getFullYear()} Breach Checker by{" "}
             <a href="https://capyshield.com" target="_blank" rel="noopener noreferrer">CapyShield HQ</a>
             {" · "}MIT licensed · Hosted on GitHub Pages
           </p>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import { findDisposable, parseEmail, probeBloom, sha256, toHex, type BloomMeta, type Probe } from "@/lib/zeroleak";
+import { findDisposable, parseEmail, probeBloom, sha256, toHex, type BloomMeta, type Probe } from "@/lib/checks";
 import { Icon } from "./icons";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -120,7 +120,7 @@ function PasswordPanel({ data }: { data: Datasets | null }) {
           <Icon name={visible ? "eyeOff" : "eye"} />
         </button>
       </div>
-      <Samples items={PASSWORD_SAMPLES} onPick={(s) => { setPassword(s); check(s); }} />
+      <Samples items={PASSWORD_SAMPLES} disabled={!data} onPick={(s) => { setPassword(s); check(s); }} />
       <button type="submit" className="btn-primary" disabled={!data || !password}>
         Check password
         <Icon name="arrow" />
@@ -187,7 +187,7 @@ function EmailPanel({ data }: { data: Datasets | null }) {
           </button>
         )}
       </div>
-      <Samples items={EMAIL_SAMPLES} onPick={(s) => { setEmail(s); check(s); }} />
+      <Samples items={EMAIL_SAMPLES} disabled={!data} onPick={(s) => { setEmail(s); check(s); }} />
       <button type="submit" className="btn-primary" disabled={!data || !email}>
         Check email
         <Icon name="arrow" />
@@ -205,7 +205,7 @@ function EmailPanel({ data }: { data: Datasets | null }) {
           </p>
         </div>
       ) : (
-        <p className="hint">Find out if an address comes from a throwaway email service</p>
+        <p className="hint">Find out if an address comes from a throwaway email service. The list is updated weekly</p>
       )}
     </form>
   );
@@ -219,9 +219,10 @@ function DatasetPanel({ data }: { data: Datasets | null }) {
     ["Spots looked up per password", meta.k],
     ["Chance of a false alarm", `${meta.falsePositiveRate * 100}%`],
     ["Download size", `${(data.bloom.length / 1024 / 1024).toFixed(1)} MB`],
-    ["Last updated", new Date(meta.updatedAt).toISOString().slice(0, 10)],
+    ["Password list built", new Date(meta.updatedAt).toISOString().slice(0, 10)],
     ["Password source", <a key="p" href="https://github.com/danielmiessler/SecLists" target="_blank" rel="noopener noreferrer">SecLists ({meta.source.split("/").pop()})</a>],
     ["Throwaway email services", nf.format(data.domains.size)],
+    ["Email list updates", "Weekly"],
     ["Email sources", <span key="e" className="links">{EMAIL_SOURCES.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a>)}</span>],
     ["Data sent about you", "None"],
   ];
@@ -237,12 +238,13 @@ function DatasetPanel({ data }: { data: Datasets | null }) {
   );
 }
 
-function Samples({ items, onPick }: { items: string[]; onPick: (s: string) => void }) {
+// Disabled until the lists load, otherwise a click fills the input but silently skips the check
+function Samples({ items, disabled, onPick }: { items: string[]; disabled: boolean; onPick: (s: string) => void }) {
   return (
     <div className="samples">
       <span>Try</span>
       {items.map((s) => (
-        <button key={s} type="button" className="chip" onClick={() => onPick(s)}>
+        <button key={s} type="button" className="chip" disabled={disabled} onClick={() => onPick(s)}>
           {s}
         </button>
       ))}

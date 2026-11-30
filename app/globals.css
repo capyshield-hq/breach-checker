@@ -145,9 +145,24 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 500;
+  line-height: 18px;
   text-decoration: none;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.brand-text small {
+  color: var(--text-3);
+  font-size: 10px;
+  line-height: 14px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .mark {
@@ -209,6 +224,7 @@ button {
   color: var(--text-3);
   font-size: 13px;
   font-weight: 500;
+  white-space: nowrap;
   transition: color 150ms var(--ease), background-color 150ms var(--ease);
 }
 
@@ -248,29 +264,28 @@ main {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  padding: 80px 0 48px;
+  padding: 48px 0 32px;
 }
 
 .hero-mark {
   display: grid;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
   border-radius: 12px;
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent-fill) 14%, transparent), 0 8px 24px -8px rgb(20 70 45 / 0.4);
 }
 
 .hero h1 {
-  max-width: 14em;
   margin: 0;
-  font-size: 56px;
-  line-height: 1.06;
+  font-size: 52px;
+  line-height: 1.08;
   font-weight: 500;
   letter-spacing: -0.03em;
   text-wrap: balance;
 }
 
 .lede {
-  max-width: 36rem;
-  margin: 20px 0 0;
+  max-width: 40rem;
+  margin: 16px 0 0;
   color: var(--text-2);
   font-size: 18px;
   line-height: 28px;
@@ -282,7 +297,7 @@ main {
   flex-wrap: wrap;
   justify-content: center;
   gap: 8px;
-  margin: 28px 0 0;
+  margin: 24px 0 0;
   padding: 0;
   list-style: none;
   color: var(--text-3);
@@ -458,9 +473,14 @@ main {
   transition: color 150ms var(--ease), border-color 150ms var(--ease);
 }
 
-.chip:hover {
+.chip:hover:not(:disabled) {
   color: var(--accent);
   border-color: var(--accent);
+}
+
+.chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .btn-primary {
@@ -701,7 +721,7 @@ main {
   }
 
   .hero {
-    padding: 48px 0 32px;
+    padding: 32px 0 24px;
   }
 
   .hero h1 {
@@ -721,6 +741,7 @@ main {
 
   .card-head .segmented button {
     flex: 1;
+    padding: 0 8px;
   }
 
   .status {
