@@ -80,15 +80,15 @@ One centered page in the spirit of a security product landing: a quiet top bar, 
 
 ### 4.2 Top Bar
 
-* **Left:** the mark and the `Breach Checker` wordmark, with a small uppercase `by CapyShield` line beneath it.
+* **Left:** the mark and the `Breach Checker` wordmark, with a small uppercase `by CapyShield` line beneath it. Both this logo and the hero lockup link to the GitHub repo in a new tab.
 * **Right:** the System / Light / Dark switch, then a GitHub link with a live star-count badge from `img.shields.io`.
 
 ### 4.3 Hero
 
-* Mark tile (40px), then the one-line headline `Has your password leaked?`.
+* The navbar lockup (mark, `Breach Checker`, `by CapyShield`) a step larger, then the one-line headline `Has your password leaked?`.
 * Two-line subhead in plain language: `See if your password is among N exposed in past data breaches. It's checked on your device and never sent anywhere.` N is read from `bloom-meta.json` at build time.
 * The hero is kept compact so the whole checker card sits above the fold on a 900px-tall laptop screen.
-* Three pill badges with a check icon: `Never sent online`, `Never saved`, `Free and open source`.
+* Four pill badges with a check icon: `Never sent online`, `Never saved`, `Free and open source`, `Free API, no key needed`.
 * **Copy rule:** write for non-technical readers. Technical terms (SHA-256, Bloom filter, hash) appear only in secondary detail, and are explained when they do.
 
 ### 4.4 Checker Card (`max-width: 560px`)
@@ -101,7 +101,15 @@ One centered page in the spirit of a security product landing: a quiet top bar, 
 * **About the data:** leaked passwords checked, spots looked up per password, chance of a false alarm, download size, password list built (date), password source (SecLists, linked), throwaway email services, email list updates (Weekly), email sources (both lists, linked), and data sent about you (None).
 * Check buttons stay disabled until the datasets are in memory.
 
-### 4.5 Footer
+### 4.5 API Terminal
+
+* On desktop it sits to the right of the checker card; below 900px it stacks underneath.
+* It's dark in both themes, like a real terminal, with `cURL` / `Python` / `JavaScript` tabs and a Copy button.
+* It follows the card's mode: password examples for Password and About the data, email examples for Email.
+* The examples use the address the page is served from. Every line fits in 64 characters; narrow screens scroll sideways rather than wrapping code.
+* The footer names the endpoint (`GET /api/password/{sha256[0:3]}.txt` or `GET /api/email/{sha256(domain)[0:2]}.txt`) and says it's free, needs no key, and has CORS enabled.
+
+### 4.6 Footer
 
 Centered directly under the card: `© YEAR Breach Checker by CapyShield HQ · MIT licensed · Hosted on GitHub Pages`, with a `View source code on GitHub` link on the line below.
 
@@ -122,7 +130,15 @@ Centered directly under the card: `© YEAR Breach Checker by CapyShield HQ · MI
 
 * **FR-3.1:** The top bar links to `https://github.com/capyshield-hq/breach-checker` and shows the live star count as an `img.shields.io` badge image. Images are not affected by `connect-src`, so no star-sync pipeline or committed star count is needed. The badge request carries nothing the user typed.
 
-### 5.4 Automated Data Build Pipeline (`FR-4`)
+### 5.4 Free Static API (`FR-5`)
+
+* **FR-5.1:** `scripts/build_api.py` runs in CI before the build and writes `public/api/`, which is not committed:
+  * `password/{3 hex}.txt`: SHA-256 suffixes of the leaked passwords, split into 4,096 files.
+  * `email/{2 hex}.txt`: disposable domains, split into 256 files.
+* **FR-5.2:** Callers send only a hash prefix (k-anonymity), so passwords never leave the caller's machine. Every prefix has a file, so lookups never 404.
+* **FR-5.3:** The script exits with an error unless its self-check passes: `iloveyou` and `temp-mail.org` are found, and `truly-unique-phrase-99` and `gmail.com` are not.
+
+### 5.5 Automated Data Build Pipeline (`FR-4`)
 
 * **FR-4.1 Bloom Filter Script (`scripts/build_filter.py`):** Downloads the breached password corpus (SecLists `darkc0de.txt`, 1,470,580 unique entries), deduplicates entries, computes optimal `m` and `k` for `p = 0.0001` (`0.01%` false-positive rate), and writes `public/data/passwords.bloom` (`< 15 MB`) and `public/data/bloom-meta.json`.
 * **FR-4.2 Disposable Domain Script (`scripts/update_domains.py`):** Merges two open-source blocklists: `disposable-email-domains/disposable-email-domains` (curated) and `disposable/disposable-email-domains` (an aggregator). It normalizes and deduplicates them, always includes `temp-mail.org` (used by the UI sample), and removes a `NEVER_BLOCK` set of mainstream providers (gmail.com, outlook.com, proton.me, …) to guard against upstream false positives. It writes ~109,000 sorted domains to `public/data/disposable-domains.json` (~0.7 MB compressed).
@@ -159,26 +175,29 @@ img-src 'self' data: https://img.shields.io; connect-src 'self'; form-action 'no
 ```text
 breach-checker/
 ├── .github/workflows/
-│   ├── deploy.yml           # Test, static export, deploy to GitHub Pages
+│   ├── deploy.yml           # Test, generate API, static export, deploy to Pages
 │   └── update-data.yml      # Weekly disposable domain refresh
 ├── app/
 │   ├── layout.tsx           # CSP, fonts, pre-paint theme script
 │   ├── page.tsx             # Top bar, hero, footer
 │   ├── checker.tsx          # Password / Email / About the data card (client)
+│   ├── api-terminal.tsx     # cURL / Python / JavaScript API examples
 │   ├── theme-switch.tsx     # System / light / dark switch
 │   ├── icons.tsx            # Inline Lucide icons and the mark
 │   ├── icon.svg             # Favicon
 │   └── globals.css          # Tokens for both themes and all styles
 ├── lib/
-│   ├── checks.ts          # SHA-256, Bloom probe, email parsing, disposable lookup
-│   └── checks.test.ts     # node --test against public/data
+│   ├── checks.ts            # SHA-256, Bloom probe, email parsing, disposable lookup
+│   ├── checks.test.ts       # node --test against public/data
+│   └── api-examples.ts      # API snippets shown on the page
 ├── public/data/
 │   ├── passwords.bloom      # Bloom filter (3.4 MB)
 │   ├── bloom-meta.json      # { m, k, count, falsePositiveRate, updatedAt, source }
 │   └── disposable-domains.json
 ├── scripts/
 │   ├── build_filter.py      # Builds the Bloom filter
-│   └── update_domains.py    # Builds the disposable domain list
+│   ├── update_domains.py    # Builds the disposable domain list
+│   └── build_api.py         # Builds public/api/ in CI
 ├── .pre-commit-config.yaml  # Hygiene checks, ruff, tsc, tests on commit
 ├── next.config.ts           # output: "export", basePath from PAGES_BASE_PATH
 └── README.md

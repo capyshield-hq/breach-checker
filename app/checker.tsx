@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { findDisposable, parseEmail, probeBloom, sha256, toHex, type BloomMeta, type Probe } from "@/lib/checks";
+import { ApiTerminal } from "./api-terminal";
 import { Icon } from "./icons";
 
 const base = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -55,25 +56,28 @@ export function Checker() {
   const tabs: [Tab, string][] = [["password", "Password"], ["email", "Email"], ["dataset", "About the data"]];
 
   return (
-    <section className="card" aria-label="Checker">
-      <div className="card-head">
-        <div className="segmented" role="tablist" aria-label="Mode">
-          {tabs.map(([id, label]) => (
-            <button key={id} type="button" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={tab === id} onClick={() => setTab(id)}>
-              {label}
-            </button>
-          ))}
+    <div className="workspace">
+      <section className="card" aria-label="Checker">
+        <div className="card-head">
+          <div className="segmented" role="tablist" aria-label="Mode">
+            {tabs.map(([id, label]) => (
+              <button key={id} type="button" role="tab" id={`tab-${id}`} aria-controls={`panel-${id}`} aria-selected={tab === id} onClick={() => setTab(id)}>
+                {label}
+              </button>
+            ))}
+          </div>
+          <Status load={load} />
         </div>
-        <Status load={load} />
-      </div>
 
-      <div className="card-body" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
-        {tab === "password" && <PasswordPanel data={data} />}
-        {tab === "email" && <EmailPanel data={data} />}
-        {tab === "dataset" && <DatasetPanel data={data} />}
-        {load.state === "error" && <p className="error">{load.message}</p>}
-      </div>
-    </section>
+        <div className="card-body" role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+          {tab === "password" && <PasswordPanel data={data} />}
+          {tab === "email" && <EmailPanel data={data} />}
+          {tab === "dataset" && <DatasetPanel data={data} />}
+          {load.state === "error" && <p className="error">{load.message}</p>}
+        </div>
+      </section>
+      <ApiTerminal mode={tab === "email" ? "email" : "password"} />
+    </div>
   );
 }
 

@@ -12,7 +12,7 @@ export default function Home() {
       <div className="backdrop" aria-hidden="true" />
 
       <header className="topbar">
-        <a href="./" className="brand">
+        <a href={`https://github.com/${REPO}`} target="_blank" rel="noopener noreferrer" className="brand" title="Source code on GitHub">
           <Mark size={32} />
           <span className="brand-text">
             Breach Checker
@@ -32,9 +32,13 @@ export default function Home() {
 
       <main>
         <section className="hero">
-          <span className="hero-mark">
-            <Mark size={40} />
-          </span>
+          <a href={`https://github.com/${REPO}`} target="_blank" rel="noopener noreferrer" className="brand hero-brand" title="Source code on GitHub">
+            <Mark size={44} />
+            <span className="brand-text">
+              Breach Checker
+              <small>by CapyShield</small>
+            </span>
+          </a>
           <h1>Has your password leaked?</h1>
           <p className="lede">
             See if your password is among {nf.format(meta.count)} exposed in past data breaches.
@@ -44,6 +48,7 @@ export default function Home() {
             <li><Icon name="check" size={14} />Never sent online</li>
             <li><Icon name="check" size={14} />Never saved</li>
             <li><Icon name="check" size={14} />Free and open source</li>
+            <li><Icon name="check" size={14} />Free API, no key needed</li>
           </ul>
         </section>
 

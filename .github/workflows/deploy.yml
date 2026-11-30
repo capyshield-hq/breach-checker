@@ -47,6 +47,13 @@ jobs:
 
       - run: npm test
 
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Build lookup API
+        run: python3 scripts/build_api.py
+
       - name: Build
         run: npm run build
         env:
