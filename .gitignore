@@ -1,0 +1,41 @@
+# Based on https://github.com/nextjs/deploy-github-pages/blob/main/.gitignore
+
+# dependencies
+node_modules/
+
+# build output (Next.js; `out/` is built and uploaded by CI, never committed)
+/.next/
+/out/
+/dist/
+next-env.d.ts
+*.tsbuildinfo
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.pytest_cache/
+
+# logs
+*.log
+npm-debug.log*
+
+# env files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# editors and local tooling
+.vscode/
+.idea/
+*.swp
+.playwright-mcp/
+.claude/settings.local.json
+
+# os
+.DS_Store
+._*
+Thumbs.db
