@@ -44,7 +44,7 @@ The system is strictly decoupled into an **Offline/CI Build Pipeline** and a **S
 
 ```text
 [Build Pipeline: Local / GitHub Actions]
-   ├── Breached Wordlist (SecLists) ──▶ build_filter.py   ──▶ public/data/passwords.bloom + bloom-meta.json
+   ├── Password Wordlists (SecLists) ──▶ build_filter.py  ──▶ public/data/passwords.bloom + bloom-meta.json
    └── Disposable Domain Lists      ──▶ update_domains.py ──▶ public/data/disposable-domains.json
                                                                     │
                                                           (Committed to Repo)
@@ -86,7 +86,7 @@ One centered page in the spirit of a security product landing: a quiet top bar, 
 ### 4.3 Hero
 
 * The navbar lockup (mark, `Breach Checker`, `by CapyShield`) a step larger, then the one-line headline `Has your password leaked?`.
-* Two-line subhead in plain language: `See if your password is among N exposed in past data breaches. It's checked on your device and never sent anywhere.` N is read from `bloom-meta.json` at build time.
+* Two-line subhead in plain language: `See if your password is among N that attackers already know. It's checked on your device and never sent anywhere.` N is read from `bloom-meta.json` at build time.
 * The hero is kept compact so the whole checker card sits above the fold on a 900px-tall laptop screen.
 * Four pill badges with a check icon: `Never sent online`, `Never saved`, `Free and open source`, `Free API, no key needed`.
 * **Copy rule:** write for non-technical readers. Technical terms (SHA-256, Bloom filter, hash) appear only in secondary detail, and are explained when they do.
@@ -98,7 +98,7 @@ One centered page in the spirit of a security product landing: a quiet top bar, 
   * *Found:* `This password has been leaked`, telling the user to stop using it. All k probe cells are filled, followed by the password's fingerprint (SHA-256) and the false-alarm chance.
   * *Not found:* `Not found in any leak we know of`, plus a reminder to use long, unique passwords. The first empty probe cell is outlined as the proof.
 * **Email:** label and `N throwaway services` count, an input with a mail icon and clear button, samples `alex@gmail.com` and `user@temp-mail.org`, and the button `Check email`. The hint notes that the list is updated weekly. Verdicts are `Throwaway email address` (naming the matched service), `Looks like a regular email address`, or `That doesn't look like an email address`.
-* **About the data:** leaked passwords checked, spots looked up per password, chance of a false alarm, download size, password list built (date), password source (SecLists, linked), throwaway email services, email list updates (Weekly), email sources (both lists, linked), and data sent about you (None).
+* **About the data:** known passwords checked, spots looked up per password, chance of a false alarm, download size, password list updates (Checked weekly), password list last changed (date), password sources (each list, linked), throwaway email services, email list updates (Weekly), email sources (both lists, linked), and data sent about you (None).
 * Check buttons stay disabled until the datasets are in memory.
 
 ### 4.5 API Terminal
@@ -140,9 +140,9 @@ Centered directly under the card: `© YEAR Breach Checker by CapyShield HQ · MI
 
 ### 5.5 Automated Data Build Pipeline (`FR-4`)
 
-* **FR-4.1 Bloom Filter Script (`scripts/build_filter.py`):** Downloads the breached password corpus (SecLists `darkc0de.txt`, 1,470,580 unique entries), deduplicates entries, computes optimal `m` and `k` for `p = 0.0001` (`0.01%` false-positive rate), and writes `public/data/passwords.bloom` (`< 15 MB`) and `public/data/bloom-meta.json`.
+* **FR-4.1 Bloom Filter Script (`scripts/build_filter.py`):** Downloads and merges the password lists in `SOURCES` (SecLists `Pwdb_top-1000000.txt`, the 2023–2025 most-used lists and `darkc0de.txt`; 2,372,485 unique entries), deduplicates them, computes optimal `m` and `k` for `p = 0.0001` (`0.01%` false-positive rate), and writes `public/data/passwords.bloom` (`< 15 MB`; 5.4 MB today) and `public/data/bloom-meta.json`, which lists the sources. Files are only rewritten when the filter changes. `build_api.py` uses the same loader, so the API and the filter always match.
 * **FR-4.2 Disposable Domain Script (`scripts/update_domains.py`):** Merges two open-source blocklists: `disposable-email-domains/disposable-email-domains` (curated) and `disposable/disposable-email-domains` (an aggregator). It normalizes and deduplicates them, always includes `temp-mail.org` (used by the UI sample), and removes a `NEVER_BLOCK` set of mainstream providers (gmail.com, outlook.com, proton.me, …) to guard against upstream false positives. It writes ~109,000 sorted domains to `public/data/disposable-domains.json` (~0.7 MB compressed).
-* **FR-4.3 Scheduled GitHub Action (`.github/workflows/update-data.yml`):** Runs weekly (`cron: '0 0 * * 0'`) to refresh `public/data/disposable-domains.json` and commits it when it changed. `deploy.yml` redeploys on completion via `workflow_run`.
+* **FR-4.3 Scheduled GitHub Action (`.github/workflows/update-data.yml`):** Runs weekly (`cron: '0 0 * * 0'`) to refresh `public/data/disposable-domains.json` and rebuild the password filter, and commits whatever changed. `deploy.yml` redeploys on completion via `workflow_run`.
 * **FR-4.4 Deployment (`.github/workflows/deploy.yml`):** On push to `main`, it runs `npm test` and a Next.js static export (`output: "export"`, `basePath` from `actions/configure-pages`), then publishes `./out` with `actions/deploy-pages`. This follows [nextjs/deploy-github-pages](https://github.com/nextjs/deploy-github-pages).
 
 ---
@@ -176,7 +176,7 @@ img-src 'self' data: https://img.shields.io; connect-src 'self'; form-action 'no
 breach-checker/
 ├── .github/workflows/
 │   ├── deploy.yml           # Test, generate API, static export, deploy to Pages
-│   └── update-data.yml      # Weekly disposable domain refresh
+│   └── update-data.yml      # Weekly email list and password filter refresh
 ├── app/
 │   ├── layout.tsx           # CSP, fonts, pre-paint theme script
 │   ├── page.tsx             # Top bar, hero, footer
@@ -191,11 +191,11 @@ breach-checker/
 │   ├── checks.test.ts       # node --test against public/data
 │   └── api-examples.ts      # API snippets shown on the page
 ├── public/data/
-│   ├── passwords.bloom      # Bloom filter (3.4 MB)
+│   ├── passwords.bloom      # Bloom filter (5.4 MB)
 │   ├── bloom-meta.json      # { m, k, count, falsePositiveRate, updatedAt, source }
 │   └── disposable-domains.json
 ├── scripts/
-│   ├── build_filter.py      # Builds the Bloom filter
+│   ├── build_filter.py      # Merges password lists, builds the Bloom filter
 │   ├── update_domains.py    # Builds the disposable domain list
 │   └── build_api.py         # Builds public/api/ in CI
 ├── .pre-commit-config.yaml  # Hygiene checks, ruff, tsc, tests on commit

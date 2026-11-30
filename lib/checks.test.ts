@@ -17,6 +17,8 @@ test("sha256 matches a known vector", async () => {
 test("bloom filter agrees with scripts/build_filter.py", async () => {
   assert.equal(bloom.length, Math.ceil(meta.m / 8));
   assert.equal(await breached("iloveyou"), true);
+  // Common passwords the old darkc0de-only list missed
+  for (const pw of ["password123", "qwerty123", "admin123", "Passw0rd!"]) assert.equal(await breached(pw), true, pw);
   assert.equal(await breached("truly-unique-phrase-99"), false);
 });
 

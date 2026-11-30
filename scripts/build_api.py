@@ -14,7 +14,7 @@ import shutil
 from collections import defaultdict
 from pathlib import Path
 
-from build_filter import WORDLIST_URL, download_wordlist
+from build_filter import load_passwords
 
 ROOT = Path(__file__).parent.parent
 API_DIR = ROOT / "public" / "api"
@@ -42,7 +42,7 @@ def main():
     shutil.rmtree(API_DIR, ignore_errors=True)
 
     passwords: dict[str, set[str]] = defaultdict(set)
-    for pw in download_wordlist(WORDLIST_URL):
+    for pw in load_passwords():
         h = sha256_hex(pw)
         passwords[h[:PASSWORD_PREFIX]].add(h[PASSWORD_PREFIX:])
     write_buckets(API_DIR / "password", PASSWORD_PREFIX, passwords)

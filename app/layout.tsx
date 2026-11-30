@@ -9,7 +9,7 @@ const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono" });
 export const metadata: Metadata = {
   title: "Breach Checker · Has your password leaked?",
   description:
-    "See if your password appears in 1.47M leaked passwords, or if an email address is a throwaway one. Checked on your device, nothing you type is sent anywhere.",
+    "See if your password appears in 2.37M leaked passwords, or if an email address is a throwaway one. Checked on your device, nothing you type is sent anywhere.",
 };
 
 export const viewport: Viewport = {

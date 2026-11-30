@@ -1,8 +1,29 @@
 {
-  "m": 28191191,
+  "m": 45480815,
   "k": 13,
-  "count": 1470580,
+  "count": 2372485,
   "falsePositiveRate": 0.0001,
-  "updatedAt": "2026-11-30T13:04:48.773059Z",
-  "source": "https://raw.githubusercontent.com/danielmiessler/SecLists/master/Passwords/darkc0de.txt"
+  "updatedAt": "2026-11-30T14:53:58.036904Z",
+  "sources": [
+    {
+      "name": "Pwdb top 1M",
+      "url": "https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/Pwdb_top-1000000.txt"
+    },
+    {
+      "name": "Most used 2025",
+      "url": "https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/2025-199_most_used_passwords.txt"
+    },
+    {
+      "name": "Most used 2024",
+      "url": "https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/2024-197_most_used_passwords.txt"
+    },
+    {
+      "name": "Most used 2023",
+      "url": "https://github.com/danielmiessler/SecLists/blob/master/Passwords/Common-Credentials/2023-200_most_used_passwords.txt"
+    },
+    {
+      "name": "darkc0de",
+      "url": "https://github.com/danielmiessler/SecLists/blob/master/Passwords/darkc0de.txt"
+    }
+  ]
 }

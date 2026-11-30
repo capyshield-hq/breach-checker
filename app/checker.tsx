@@ -146,8 +146,8 @@ function PasswordVerdict({ result, meta }: { result: PasswordResult; meta: Bloom
       </p>
       <p className="verdict-text">
         {breached
-          ? `It's one of ${nf.format(meta.count)} passwords exposed in past breaches, so attackers try it first. Stop using it and change it wherever you do.`
-          : `It isn't among the ${nf.format(meta.count)} leaked passwords we check. A long, unique password for each account is still your best protection.`}
+          ? `It's one of ${nf.format(meta.count)} passwords from data breaches and cracking lists, so attackers try it first. Stop using it and change it wherever you do.`
+          : `It isn't among the ${nf.format(meta.count)} known passwords we check. A long, unique password for each account is still your best protection.`}
       </p>
       <div className="probes" aria-label={`${result.probes.filter((p) => p.set).length} of ${meta.k} bits set`}>
         {result.probes.map((p, i) => (
@@ -219,12 +219,13 @@ function DatasetPanel({ data }: { data: Datasets | null }) {
   if (!data) return <p className="hint">Getting ready</p>;
   const { meta } = data;
   const rows: [string, React.ReactNode][] = [
-    ["Leaked passwords checked", nf.format(meta.count)],
+    ["Known passwords checked", nf.format(meta.count)],
     ["Spots looked up per password", meta.k],
     ["Chance of a false alarm", `${meta.falsePositiveRate * 100}%`],
     ["Download size", `${(data.bloom.length / 1024 / 1024).toFixed(1)} MB`],
-    ["Password list built", new Date(meta.updatedAt).toISOString().slice(0, 10)],
-    ["Password source", <a key="p" href="https://github.com/danielmiessler/SecLists" target="_blank" rel="noopener noreferrer">SecLists ({meta.source.split("/").pop()})</a>],
+    ["Password list updates", "Checked weekly"],
+    ["Password list last changed", new Date(meta.updatedAt).toISOString().slice(0, 10)],
+    ["Password sources", <span key="p" className="links">{meta.sources.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a>)}</span>],
     ["Throwaway email services", nf.format(data.domains.size)],
     ["Email list updates", "Weekly"],
     ["Email sources", <span key="e" className="links">{EMAIL_SOURCES.map((s) => <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer">{s.name}</a>)}</span>],

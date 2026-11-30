@@ -11,9 +11,9 @@ repos:
       - id: check-json
       - id: check-merge-conflict
       - id: detect-private-key
-      # passwords.bloom is 3.4 MB; anything much bigger is a mistake
+      # passwords.bloom is 5.4 MB; anything much bigger is a mistake
       - id: check-added-large-files
-        args: [--maxkb=5000]
+        args: [--maxkb=8000]
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
     rev: v0.17.6
