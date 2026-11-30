@@ -80,12 +80,12 @@ One centered page in the spirit of a security product landing: a quiet top bar, 
 
 ### 4.2 Top Bar
 
-* **Left:** the mark and the `Breach Checker` wordmark, with a small uppercase `by CapyShield` line beneath it.
+* **Left:** the mark and the `Breach Checker` wordmark, with a small uppercase `by CapyShield` line beneath it. Both this logo and the hero lockup link to the GitHub repo in a new tab.
 * **Right:** the System / Light / Dark switch, then a GitHub link with a live star-count badge from `img.shields.io`.
 
 ### 4.3 Hero
 
-* Mark tile (40px), then the one-line headline `Has your password leaked?`.
+* The navbar lockup (mark, `Breach Checker`, `by CapyShield`) a step larger, then the one-line headline `Has your password leaked?`.
 * Two-line subhead in plain language: `See if your password is among N exposed in past data breaches. It's checked on your device and never sent anywhere.` N is read from `bloom-meta.json` at build time.
 * The hero is kept compact so the whole checker card sits above the fold on a 900px-tall laptop screen.
 * Four pill badges with a check icon: `Never sent online`, `Never saved`, `Free and open source`, `Free API, no key needed`.

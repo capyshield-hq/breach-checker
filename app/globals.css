@@ -156,6 +156,10 @@ button {
   flex-direction: column;
 }
 
+.brand:hover .brand-text {
+  color: var(--accent);
+}
+
 .brand-text small {
   color: var(--text-3);
   font-size: 10px;
@@ -267,9 +271,18 @@ main {
   padding: 48px 0 32px;
 }
 
-.hero-mark {
-  display: grid;
+/* Same lockup as the navbar brand, a step larger */
+.hero-brand {
   margin-bottom: 24px;
+  gap: 12px;
+  font-size: 20px;
+  line-height: 24px;
+  text-align: left;
+}
+
+.hero-brand .brand-text small {
+  font-size: 11px;
+  line-height: 16px;
 }
 
 .hero h1 {
