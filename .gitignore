@@ -3,10 +3,11 @@
 # dependencies
 node_modules/
 
-# build output (Next.js; `out/` is built and uploaded by CI, never committed)
+# build output (`out/` and `public/api/` are built in CI, never committed)
 /.next/
 /out/
 /dist/
+/public/api/
 next-env.d.ts
 *.tsbuildinfo
 

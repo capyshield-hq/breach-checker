@@ -14,6 +14,29 @@ Live: https://capyshield-hq.github.io/breach-checker · Built by [CapyShield HQ]
 
 The lookup logic lives in [`lib/checks.ts`](lib/checks.ts) as pure functions. The UI is in [`app/`](app).
 
+## Free API
+
+Free static endpoints, no key, CORS enabled. They're served from GitHub Pages alongside the site, and the page shows ready-to-copy cURL, Python and JavaScript examples next to the checker.
+
+| Endpoint | Returns |
+| --- | --- |
+| `GET /api/password/{first 3 hex chars of SHA-256(password)}.txt` | The remaining 61 hex chars of every leaked password hash with that prefix, one per line (~360 lines) |
+| `GET /api/email/{first 2 hex chars of SHA-256(domain)}.txt` | Every throwaway domain in that bucket, one per line (~430 lines) |
+
+Base URL: `https://capyshield-hq.github.io/breach-checker`.
+
+Hash locally and send only the prefix. The server, GitHub Pages, never sees the password, the same k-anonymity model as Have I Been Pwned's range API. Every prefix has a file, so a lookup never 404s.
+
+```bash
+hash=$(printf '%s' 'iloveyou' | shasum -a 256 | cut -c1-64)   # or sha256sum
+curl -s "https://capyshield-hq.github.io/breach-checker/api/password/${hash:0:3}.txt" \
+  | grep -qx "${hash:3}" && echo "Leaked" || echo "Not found"
+```
+
+For email, also check parent domains (`a.b.temp-mail.org` → `b.temp-mail.org` → `temp-mail.org`). The Python and JavaScript examples on the site do this.
+
+Unlike the Bloom filter on the page, these lists are exact, with no false matches. They're generated in CI by `scripts/build_api.py` (about 89 MB, 4,352 files) and are not committed. GitHub Pages has a soft limit of 100 GB of transfer a month and no rate limiting per caller.
+
 ## Local development
 
 Requires Node.js 22.18+ (24 recommended) and npm.
@@ -25,6 +48,7 @@ npm test         # lookup logic against the real datasets (node --test)
 npm run lint     # TypeScript type check
 npm run build    # static export to ./out
 npm start        # serve ./out at http://localhost:3000
+npm run api      # optional: generate public/api/ locally (downloads the password list)
 ```
 
 Web Crypto needs a secure context, so open the page over `localhost` or HTTPS, not `file://`.
@@ -60,7 +84,7 @@ One-time setup: **Settings → Pages → Build and deployment → Source: GitHub
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| [`deploy.yml`](.github/workflows/deploy.yml) | push to `main`, after **Update data**, manual | Test, build, deploy to Pages |
+| [`deploy.yml`](.github/workflows/deploy.yml) | push to `main`, after **Update data**, manual | Test, generate the API, build, deploy to Pages |
 | [`update-data.yml`](.github/workflows/update-data.yml) | Sundays 00:00 UTC, manual | Refresh the disposable domain list and commit it if it changed |
 
 Commits pushed with `GITHUB_TOKEN` don't trigger `push` workflows, so `deploy.yml` also listens for `workflow_run` on **Update data**.
@@ -82,16 +106,18 @@ The Bloom filter isn't rebuilt by CI because the source list rarely changes. If 
 app/
   layout.tsx          CSP, fonts, pre-paint theme script
   page.tsx            Top bar, hero, footer (password count read at build time)
-  checker.tsx         Password / Email / About the data tabs (client component)
+  checker.tsx         Password / Email / About the data tabs, beside the API terminal
+  api-terminal.tsx    cURL / Python / JavaScript examples, follows the active tab
   theme-switch.tsx    System / light / dark switch
   icons.tsx           Inline Lucide icons and the Breach Checker mark
   icon.svg            Favicon
   globals.css         Design tokens for both themes and all styles
 lib/
-  checks.ts         SHA-256, Bloom probe, email parsing, disposable lookup
-  checks.test.ts    Tests against public/data
+  checks.ts           SHA-256, Bloom probe, email parsing, disposable lookup
+  checks.test.ts      Tests against public/data
+  api-examples.ts     The API snippets shown on the page
 public/data/          Static datasets served alongside the page
-scripts/              Python data builders
+scripts/              Python data builders, plus build_api.py for public/api/
 .github/workflows/    deploy.yml, update-data.yml
 .pre-commit-config.yaml
 next.config.ts        output: "export", basePath from PAGES_BASE_PATH

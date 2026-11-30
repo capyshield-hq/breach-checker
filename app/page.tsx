@@ -44,6 +44,7 @@ export default function Home() {
             <li><Icon name="check" size={14} />Never sent online</li>
             <li><Icon name="check" size={14} />Never saved</li>
             <li><Icon name="check" size={14} />Free and open source</li>
+            <li><Icon name="check" size={14} />Free API, no key needed</li>
           </ul>
         </section>
 
