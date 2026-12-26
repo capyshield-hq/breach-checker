@@ -23,7 +23,7 @@
 ## Features
 
 - **Password check:** compares against 2,372,485 leaked and commonly used passwords, including the top million from about a billion leaked credentials. Hashing and lookup happen on your device, and the list is checked for updates weekly.
-- **Throwaway email check:** matches against about 109,000 disposable email services, including subdomains. The list refreshes weekly.
+- **Throwaway email check:** matches against about 94,000 disposable email services, including their subdomains. The list refreshes weekly.
 - **Free API:** static endpoints for cURL, Python, JavaScript or anything that speaks HTTP. No key, CORS enabled, and only a hash prefix is ever sent.
 - **Private by design:** a strict Content Security Policy, no analytics, no cookies, and nothing you type is stored.
 - **Free to host:** a static Next.js export on GitHub Pages, deployed by GitHub Actions.
@@ -36,7 +36,7 @@ Base URL: `https://capyshield-hq.github.io/breach-checker`
 | Endpoint | Returns |
 | --- | --- |
 | `GET /api/password/{sha256(password)[0:3]}.txt` | The remaining 61 hex characters of every leaked password hash with that prefix, one per line (~580 lines) |
-| `GET /api/email/{sha256(domain)[0:2]}.txt` | Every throwaway domain in that bucket, one per line (~430 lines) |
+| `GET /api/email/{sha256(domain)[0:2]}.txt` | Every throwaway domain in that bucket, one per line (~370 lines) |
 
 ```bash
 BASE="https://capyshield-hq.github.io/breach-checker"

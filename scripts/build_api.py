@@ -20,7 +20,7 @@ ROOT = Path(__file__).parent.parent
 API_DIR = ROOT / "public" / "api"
 DOMAINS_PATH = ROOT / "public" / "data" / "disposable-domains.json"
 PASSWORD_PREFIX = 3  # 4,096 files of ~360 hashes each
-EMAIL_PREFIX = 2  # 256 files of ~430 domains each
+EMAIL_PREFIX = 2  # 256 files of ~370 domains each
 
 
 def sha256_hex(text: str) -> str:

@@ -49,3 +49,15 @@ test("disposable list: broad coverage, mainstream providers never blocked", () =
     assert.equal(domains.has(d), false, `${d} must never be blocked`);
   }
 });
+
+test("disposable list: sorted, one entry per domain, no subdomain of a listed domain", () => {
+  const list: string[] = JSON.parse(readFileSync(new URL("disposable-domains.json", data), "utf8"));
+  assert.equal(domains.size, list.length, "no duplicates");
+  assert.deepEqual(list, [...list].sort(), "sorted");
+  const covered = list.filter((d) => {
+    const labels = d.split(".");
+    for (let i = 1; i < labels.length - 1; i++) if (domains.has(labels.slice(i).join("."))) return true;
+    return false;
+  });
+  assert.deepEqual(covered.slice(0, 5), [], "already caught through its parent domain");
+});
